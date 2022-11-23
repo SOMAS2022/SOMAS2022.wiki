@@ -71,4 +71,40 @@ var InitAgentMap = map[commons.ID]agent.Strategy{
 	"RANDOM": agent.NewRandomAgent(),
 }
 ```
-2. We now need to tell the gmae how many agents of each type in `InitAgentMap` it should spawn in the game. This is done from the `.env` file in the root of the repo. Add a line that has the following format `AGENT_${NAME_IN_InitAgentMap}_QUANTITY=${X}` - replacing the '${}' with your values - for example: `AGENT_RANDOM_QUANTITY=100`
+2. We now need to tell the game how many agents of each type in `InitAgentMap` it should spawn in the game. This is done from the `.env` file in the root of the repo. Add a line that has the following format `AGENT_${NAME_IN_InitAgentMap}_QUANTITY=${X}` - replacing the '${}' with your values - for example: `AGENT_RANDOM_QUANTITY=100`
+
+# Experiments
+
+## Creating your own agent map
+`coming soon`
+
+## Changing behavior of current stages
+
+In `infra/game/stages/stages.go`, there are functions that can be overwritten for your team to perform experiments with different default behaviors. An example is shown where an imaginary `Team 0` has chosen to specialise both the `AgentLootDecisions()` and `AgentFightDecisions()` function.
+
+At the top of this file we see the `mode` variable declared and later used to select with function to call during runtime. In the example below a speciaL function belonging to team 0, `t0.AllDefend(agents)` is called when `mode` is `"0"`. 
+
+```go
+func AgentFightDecisions(state *state.View, agents map[commons.ID]agent.Agent, previousDecisions immutable.Map[commons.ID, decision.FightAction], channelsMap map[commons.ID]chan message.TaggedMessage) map[commons.ID]decision.FightAction {
+	switch Mode {
+	case "0":
+		//? Not necessary to use all function arguments
+		return t0.AllDefend(agents)
+	default:
+		return fight.AgentFightDecisions(state, agents, previousDecisions, channelsMap)
+	}
+}
+```
+
+`t0` was declared in the import at the top of the file, where you would need to add you own imports:
+```go
+import(
+...
+	t0 "infra/teams/team0"
+)
+```
+and the `mode` string is set in the `.env` file:
+```bash
+MODE=0
+```
+If you need to specialize more functions than those listed here please create an issue in github, or create a PR if you are able to implement one.
