@@ -4,10 +4,14 @@ This page outlines how agents can be implemented. Agent implementations are stor
 
 # Creating an agent
 
+An agent implements the stategy interface. This interface contains several methods that will be run on different message types and within these methods agents can send messages to other agents. Messages are split into two types "InfoMessages" and "RequestMessages". The methods that process incoming RequestMessages must return the specified InfoMessage response. The FightRoundStartMessage is sent to an agent at the start of the round with pointers to the current previous round info which can be stored by the agent, when this message is received the "ProcessStartOfRound" method in Stategy is called. 
+
+Agents can send messages to other agents within the methods used to process received messages. This can be done by using the "baseAgent.sendBlockingMessage" method. All messages sent are given a unique UUID automatically, however, messages sent in response to request messages are given the same UUID as the sent message and so can be matched by the receiver of the response to the original request. 
+
 ## Setup
 
 1. Create a go file with a name that makes sense, i.e. the name of your agent: `random.go`
-2. Add `package agent` at the start of your file
+2. Add `package strategy` at the start of your file
 3. Import any files you need - these are explained here (TODO). As a minimum you should have:
 ```go
 import (
@@ -16,10 +20,12 @@ import (
 	"infra/game/decision"
 	"infra/game/message"
 	"infra/game/state"
+        "infra/game/agent"
+        "infra/game/strategy"
 	"infra/logging"
 )
 ```
-4. Create a struct for your agent. This implments `agent.Strategy`. _Private variables should be stored in this struct._
+4. Create a struct for your agent. This implments `stategy.Strategy`. _Private variables should be stored in this struct._
 ```go
 type RandomAgent struct {
 	bravery int
@@ -46,33 +52,10 @@ For game integrity, agents only have access to 'views' of the game state/logs. T
 ## Game Stages
 **This is subject to change and should be updated when loot and governance are added**
 ### Fight Decisions
-Every level the agents must decide what `FightAction` they want to take. This type is defined in `pkg/infra/decision/decision.go`. They have to choose between `Attack`, `Defend`, `Cower` or `Undecided`. Most of the logic should be in a method called `HandleFightMessage` that for `RandomAgent` would have this signature:
-```go
-func (r RandomAgent) HandleFightMessage(m message.TaggedMessage, view *state.View, agent BaseAgent, log *immutable.Map[commons.ID, decision.FightAction]) decision.FightAction {}
-```
-If the agent hasn't decided what it should do yet, it should return `decision.Undecided`, and if it has then it can return one of the other decisions. An example implementation for `RandomAgent` looks like this:
-```go
-func (r RandomAgent) HandleFightMessage(m message.TaggedMessage, view *state.View, agent BaseAgent, log *immutable.Map[commons.ID, decision.FightAction]) decision.FightAction {
-	fight := rand.Intn(3)
-	switch fight {
-	case 0:
-		agent.log(logging.Trace, logging.LogField{"bravery": r.bravery}, "Cowering")
-		return decision.Cower
-	case 1:
-		return decision.Attack
-	default:
-		return decision.Defend
-	}
-}
+Every level the agents must decide what `FightAction` they want to take. This type is defined in `pkg/infra/decision/decision.go`. They have to choose between `Attack`, `Defend`, `Cower` or `Undecided`. Most of the logic should be in a method called `GenerateActionDecision`. This method is called once every time a message is processed by an agent and once an agent has made a decision it can no longer change its mind.
 
-```
+If the agent hasn't decided what it should do yet, it should return `decision.Undecided`, and if it has then it can return one of the other decisions.
 
-In the case that an agent hasn't decided yet and the game has decided it's time for the round to end, the `Default()` method will be called. **Do not return `decision.Undecided` from here (likely to be fixed soon).** For example:
-```go
-func (r RandomAgent) Default() decision.FightAction {
-	return decision.Cower
-}
-```
 
 ### Loot
 TODO
