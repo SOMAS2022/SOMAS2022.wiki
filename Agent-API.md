@@ -75,8 +75,31 @@ var InitAgentMap = map[commons.ID]agent.Strategy{
 
 # Experiments
 
+You can perform experiments in your own team where only your own agents play against one another, without being affected by other teams agents. You can choose to run the game as is, or modify some of the game rules (eg allocation or initial health etc) if you wish. Feel free to copy the `infra/teams/team0/` folder into your own teamX folder and start experimenting from there.
+
+You would need to also look at the file `infra/game/stages/stages.go` and add to the switch statements to call your own functions.
+
 ## Creating your own agent map
-`coming soon`
+
+For your team experiments you might want to create your map of agent strategies in your own team folder to avoid issues with merging or keeping local copies of the main file.
+
+An example of this is shown in `infra/teams/team0/init.go`
+
+```
+/**
+ * This is an example of a private experiment:
+ *
+ * Try running this several times (set `MODE=0` in .env) and observe the final levels reached.
+ * Now uncomment the "DefensiveAgent" amd comment out the "AggressiveAgent", what differences
+ * do you observe?
+ */
+var InitAgentMap = map[commons.ID]agent.Strategy{
+	"RANDOM":          agent.NewRandomAgent(),
+	"AggressiveAgent": NewProbabilisticAgent(0.1, 0.8, 0.1),
+	//	"DefensiveAgent": NewProbabilisticAgent(0.1, 0.8, 0.1),
+	"CowardlyAgent": NewProbabilisticAgent(0.9, 0.05, 0.05),
+}
+```
 
 ## Changing behavior of current stages
 
