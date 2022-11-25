@@ -85,7 +85,7 @@ For your team experiments you might want to create your map of agent strategies 
 
 An example of this is shown in `infra/teams/team0/init.go`
 
-```
+```go
 /**
  * This is an example of a private experiment:
  *
