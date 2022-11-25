@@ -58,7 +58,19 @@ If the agent hasn't decided what it should do yet, it should return `decision.Un
 
 
 ### Loot
-TODO
+Three types of equipment can be obtained from the loot,
+1. potion for health point and stamina
+2. shield for bonus defense
+3. weapon for bonus attack
+
+Each agent can have 1 potion, 1 shield and 1 weapon in effect, and it can have the rest of its equipment store in inventory (limitless capacity).
+
+When loot allocation takes place, 
+1. a list of all available equipment $L$ will be broadcast to all agents  
+2. agents can ask for equipments in $L$
+3. when there are clashes between agents:
+   1. clashes are solved by the leader, if the current leader has the power to override loot allocation
+   2. clashes are solved randomly otherwise
 
 ### Governance
 TODO
